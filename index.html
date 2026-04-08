@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ObatSync Papa - Pro</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ObatSync">
+    <!-- Mengganti logo dengan ikon medis/obat yang lebih relevan -->
+    <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/512/pill.png">
+    
+    <!-- Web App Manifest (Inline) -->
+    <link rel="manifest" href="data:application/manifest+json,{'name':'ObatSync Papa Pro','short_name':'ObatSync','start_url':'.','display':'standalone','background_color':'#ffffff','theme_color':'#2563eb','icons':[{'src':'https://img.icons8.com/fluency/512/pill.png','sizes':'512x512','type':'image/png'}]}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            transition: background-color 0.3s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+        }
+        .dark select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-4 sm:p-8 flex flex-col items-center min-h-screen">
+
+    <div class="w-full max-w-2xl">
+        <!-- Header & Theme Toggle -->
+        <div class="flex justify-between items-start mb-8">
+            <div class="text-left">
+                <h1 class="text-4xl font-extrabold tracking-tight dark:text-white">
+                    Obat<span class="text-blue-600">Sync</span><span class="text-xs ml-2 py-1 px-2 bg-blue-100 text-blue-600 rounded-lg dark:bg-blue-900/30">PRO</span>
+                </h1>
+                <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mt-1">Sistem Monitoring & Analisis Papa</p>
+            </div>
+            <button id="theme-toggle" class="p-3 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-amber-400 transition-all active:scale-90">
+                <svg id="theme-toggle-light-icon" class="hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"></path></svg>
+                <svg id="theme-toggle-dark-icon" class="hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <!-- Kolom Kiri: Input & Status -->
+            <div class="space-y-6">
+                <div id="status-container" class="flex justify-center">
+                    <div class="inline-flex items-center gap-2 bg-white dark:bg-slate-900 px-4 py-1.5 rounded-full shadow-sm border border-slate-200 dark:border-slate-800">
+                        <div id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></div>
+                        <span id="status-text" class="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">Menghubungkan...</span>
+                    </div>
+                </div>
+
+                <div class="glass-card bg-white/95 dark:bg-slate-900/95 rounded-[2.5rem] p-7 shadow-2xl dark:shadow-none border border-white dark:border-slate-800 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-blue-600"></div>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 dark:text-slate-500 mb-2 uppercase tracking-[0.2em]">Pilih Nama Obat</label>
+                            <select id="obat-select" class="w-full p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl outline-none focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 focus:border-blue-500 transition-all font-bold text-slate-800 dark:text-slate-100 text-lg shadow-sm">
+                                <option value="">-- Menunggu Data --</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-3xl border border-blue-100 dark:border-blue-900/30 flex flex-col items-center justify-center min-h-[100px]">
+                                <span class="text-[10px] text-blue-500 font-black uppercase mb-1">Aturan Pakai</span>
+                                <p id="info-aturan" class="font-bold text-blue-900 dark:text-blue-300 text-sm leading-tight text-center">-</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700 flex flex-col items-center justify-center min-h-[100px]">
+                                <span class="text-[10px] text-slate-400 font-black uppercase mb-1">Stok Saat Ini</span>
+                                <p id="info-sisa" class="font-bold text-slate-800 dark:text-slate-100 text-3xl">0</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <label class="block text-[11px] font-black text-slate-400 dark:text-slate-500 mb-2 uppercase tracking-[0.2em] text-center text-blue-600 dark:text-blue-400">Masukkan Sisa Baru</label>
+                            <input type="number" id="input-sisa" placeholder="0" class="w-full p-5 border-2 border-slate-100 dark:border-slate-700 rounded-3xl focus:border-blue-600 dark:focus:border-blue-500 outline-none text-5xl font-black text-blue-600 dark:text-blue-400 text-center bg-slate-50 dark:bg-slate-800 shadow-inner transition-colors">
+                        </div>
+
+                        <button id="btn-update" onclick="submitData()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-5 rounded-3xl transition-all shadow-lg shadow-blue-200 dark:shadow-none active:scale-95 text-xl">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </div>
+
+                <div id="error-box" class="hidden bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded-xl flex items-start gap-3">
+                    <div class="text-red-500 mt-0.5">⚠️</div>
+                    <p id="error-msg" class="text-red-700 dark:text-red-400 text-xs font-bold leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-[2rem] p-6 shadow-xl border border-slate-100 dark:border-slate-800">
+                    <h3 class="font-black text-slate-800 dark:text-slate-200 text-[11px] uppercase tracking-widest mb-4">Grafik Stok (Top 5)</h3>
+                    <div class="h-48 w-full">
+                        <canvas id="stockChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden shadow-xl border border-slate-100 dark:border-slate-800">
+                    <div class="p-5 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center px-8">
+                        <h3 class="font-black text-slate-800 dark:text-slate-200 text-[11px] uppercase tracking-widest">Riwayat Update</h3>
+                        <span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full font-bold">Terbaru</span>
+                    </div>
+                    <div id="history-container" class="p-4 space-y-3 max-h-48 overflow-y-auto">
+                        <p class="text-xs text-slate-400 italic text-center py-4">Belum ada aktivitas baru</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden shadow-xl border border-slate-100 dark:border-slate-800 mb-12">
+            <div class="p-5 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center px-8">
+                <h3 class="font-black text-slate-800 dark:text-slate-200 text-[11px] uppercase tracking-widest">Daftar Inventaris Lengkap</h3>
+                <button onclick="fetchData()" class="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors group">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600 dark:text-blue-400 group-hover:rotate-180 transition-transform duration-500"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+                </button>
+            </div>
+            <div class="max-h-96 overflow-y-auto">
+                <table class="w-full text-left">
+                    <thead class="sticky top-0 bg-white dark:bg-slate-900 shadow-sm z-10">
+                        <tr class="text-[10px] text-slate-400 font-black uppercase">
+                            <th class="px-8 py-3">Obat</th>
+                            <th class="px-8 py-3 text-right">Stok</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body" class="divide-y divide-slate-50 dark:divide-slate-800">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PWA Service Worker (Hanya aktif jika tidak di lingkungan sandbox/preview)
+        const isPreview = window.location.hostname.includes('usercontent.goog') || window.location.hostname === 'localhost';
+        
+        if ('serviceWorker' in navigator && !isPreview) {
+            const swCode = `
+                self.addEventListener('install', e => self.skipWaiting());
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request)));
+            `;
+            const blob = new Blob([swCode], {type: 'application/javascript'});
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(err => {
+                console.warn('PWA ServiceWorker registration failed (Normal behavior in preview):', err);
+            });
+        } else {
+            console.info("ServiceWorker disabled in preview environment.");
+        }
+
+        const URL_SERVER = "https://script.google.com/macros/s/AKfycbz2Z-URs0jfqirGc3S9UpgOPzmfthbqtBRLvo07K9Vkpk_NasSQU7frwD_gtIpWEh3N/exec";
+
+        let medicines = [];
+        let stockChart = null;
+
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeToggleLightIcon.classList.remove('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            themeToggleDarkIcon.classList.remove('hidden');
+        }
+
+        themeToggleBtn.addEventListener('click', function() {
+            themeToggleDarkIcon.classList.toggle('hidden');
+            themeToggleLightIcon.classList.toggle('hidden');
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+            }
+            if(stockChart) updateChartTheme();
+        });
+
+        function setStatus(msg, type) {
+            const text = document.getElementById('status-text');
+            const dot = document.getElementById('status-dot');
+            text.innerText = msg;
+            if(type === 'success') {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+                text.className = "text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest";
+            } else if(type === 'error') {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+                text.className = "text-[11px] font-bold text-red-600 dark:text-red-400 uppercase tracking-widest";
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
+                text.className = "text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest";
+            }
+        }
+
+        function fetchData() {
+            setStatus("Mengambil Data...", "waiting");
+            const callbackName = 'cb_' + Date.now();
+            window[callbackName] = function(data) {
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    medicines = data.slice(0, 33);
+                    renderUI();
+                    initChart();
+                    setStatus("Terhubung", "success");
+                }
+                const scriptEl = document.getElementById(callbackName);
+                if (scriptEl) scriptEl.remove();
+                delete window[callbackName];
+            };
+            const script = document.createElement('script');
+            script.id = callbackName;
+            script.src = `${URL_SERVER}?callback=${callbackName}&t=${Date.now()}`;
+            document.body.appendChild(script);
+        }
+
+        function renderUI() {
+            const select = document.getElementById('obat-select');
+            const tableBody = document.getElementById('table-body');
+            const currentSelected = select.value;
+
+            select.innerHTML = '<option value="">-- Pilih Nama Obat --</option>';
+            medicines.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.nama;
+                opt.textContent = m.nama;
+                select.appendChild(opt);
+            });
+            if(currentSelected) select.value = currentSelected;
+
+            tableBody.innerHTML = medicines.map(m => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" onclick="pilihObat('${m.nama}')">
+                    <td class="px-8 py-5">
+                        <div class="text-sm font-bold text-slate-800 dark:text-slate-200">${m.nama}</div>
+                        <div class="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase mt-0.5 tracking-wider">${m.aturan}</div>
+                    </td>
+                    <td class="px-8 py-5 text-right">
+                        <span class="inline-block px-4 py-1 rounded-xl text-xs font-black ${m.sisa <= 5 ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400' : 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'}">
+                            ${m.sisa}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function pilihObat(nama) {
+            const select = document.getElementById('obat-select');
+            select.value = nama;
+            select.dispatchEvent(new Event('change'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('obat-select').addEventListener('change', (e) => {
+            const med = medicines.find(m => m.nama === e.target.value);
+            document.getElementById('info-aturan').innerText = med ? med.aturan : '-';
+            document.getElementById('info-sisa').innerText = med ? med.sisa : '0';
+        });
+
+        function addToHistory(nama, sisaLama, sisaBaru) {
+            const container = document.getElementById('history-container');
+            if (container.querySelector('p.italic')) container.innerHTML = "";
+            
+            const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const item = document.createElement('div');
+            item.className = "bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl flex items-center justify-between border border-slate-100 dark:border-slate-700";
+            item.innerHTML = `
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black text-blue-500 uppercase">${time}</span>
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300">${nama}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] line-through text-slate-400">${sisaLama}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                    <span class="text-xs font-black text-blue-600 dark:text-blue-400">${sisaBaru}</span>
+                </div>
+            `;
+            container.prepend(item);
+            if (container.children.length > 5) container.removeChild(container.lastChild);
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('stockChart').getContext('2d');
+            const top5 = [...medicines].sort((a,b) => b.sisa - a.sisa).slice(0, 5);
+            
+            if (stockChart) stockChart.destroy();
+            
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+
+            stockChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: top5.map(m => m.nama.length > 10 ? m.nama.substring(0, 8) + '..' : m.nama),
+                    datasets: [{
+                        label: 'Sisa Stok',
+                        data: top5.map(m => m.sisa),
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 12,
+                        barThickness: 24
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { display: false },
+                            ticks: { color: textColor, font: { weight: '800', size: 10 } }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { color: textColor, font: { weight: '800', size: 9 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChartTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            if(stockChart) {
+                stockChart.options.scales.x.ticks.color = textColor;
+                stockChart.options.scales.y.ticks.color = textColor;
+                stockChart.update();
+            }
+        }
+
+        async function submitData() {
+            const nama = document.getElementById('obat-select').value;
+            const sisaBaru = document.getElementById('input-sisa').value;
+            const btn = document.getElementById('btn-update');
+            const med = medicines.find(m => m.nama === nama);
+
+            if(!nama || sisaBaru === "") return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span>';
+
+            try {
+                await fetch(URL_SERVER, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({ nama: nama, sisa: sisaBaru })
+                });
+
+                addToHistory(nama, med ? med.sisa : 0, sisaBaru);
+                document.getElementById('input-sisa').value = "";
+                
+                setTimeout(() => {
+                    fetchData();
+                    btn.disabled = false;
+                    btn.innerText = "Simpan Perubahan";
+                }, 1500);
+            } catch (e) {
+                showError("Gagal menyimpan data.");
+                btn.disabled = false;
+                btn.innerText = "Simpan Perubahan";
+            }
+        }
+
+        function showError(msg) {
+            const box = document.getElementById('error-box');
+            document.getElementById('error-msg').innerText = msg;
+            box.classList.remove('hidden');
+            setStatus("Gagal", "error");
+        }
+
+        window.onload = fetchData;
+    </script>
+</body>
+</html>
